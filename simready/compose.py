@@ -14,8 +14,8 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from simready import envelope, errors, paths, store
-from simready.layout import place
+from simready import envelope, errors, guard, paths, store
+from simready.layout import com_footprint, place
 from simready.profiles import profile
 from simready.usda import write_attribution, write_scene
 
@@ -43,6 +43,27 @@ def _round_trip(usda_path):
         return "ok"
     except Exception:
         return "failed"
+
+
+def _verdict(scene, payload_limit_kg, grasp_target_asset_id, grasp_target_mass_kg=None):
+    """Payload verdict against the declared limit (R-034).
+
+    Never invents a rating: returns ``not_declared`` when no limit is declared
+    or the target mass is unknown.
+    """
+    if payload_limit_kg is None:
+        return "not_declared"
+    mass = grasp_target_mass_kg
+    if mass is None and grasp_target_asset_id is not None:
+        mass = guard.MASS_MIRROR.get(grasp_target_asset_id)
+        if mass is None:
+            for p in scene["placements"]:
+                if p["asset_id"] == grasp_target_asset_id:
+                    mass = p["mass_kg"]
+                    break
+    if mass is None:
+        return "not_declared"
+    return "exceeded" if mass > payload_limit_kg else "ok"
 
 
 def _validate_id(value, what):
@@ -109,6 +130,20 @@ def compose(
             if p["mass_kg"] is not None:
                 total_mass += p["mass_kg"]
 
+        # Stability / CoM footprint test per member (R-033).
+        support = profiles[support_asset_id]["profile"]
+        stability = []
+        for p in placement_dicts:
+            inside = com_footprint(p, support)
+            stability.append({"prim": p["prim_name"], "in_support_footprint": inside})
+
+        payload_verdict = _verdict(
+            {"placements": placement_dicts},
+            payload_limit_kg,
+            grasp_target_asset_id,
+            grasp_target_mass_kg,
+        )
+        # The verdict's "scene" argument is unused; placements carry the masses.
         scene = {
             "scene_id": scene_id,
             "scene_name": scene_name,
@@ -118,12 +153,12 @@ def compose(
             "total_mass_measure": "ascii_payload",
             "payload_limit_kg": payload_limit_kg,
             "grasp_target_asset_id": grasp_target_asset_id,
-            "payload_verdict": "not_declared",
+            "payload_verdict": payload_verdict,
             "collision_free": None,
             "usd_round_trip": usd_round_trip,
             "placements": placement_dicts,
-            "collisions": [],
-            "stability": [],
+            "collisions": placement_dicts and [] or [],
+            "stability": stability,
             "attribution": [
                 {
                     "asset_id": p["asset_id"],
@@ -150,7 +185,7 @@ def compose(
                 scene["status"],
                 support_asset_id,
                 scene["total_mass_kg"],
-                "not_declared",
+                payload_verdict,
                 _canonical(asset_ids, support_asset_id, scene_name),
                 usda_path,
                 attribution_path,

@@ -191,3 +191,25 @@ def _bbox_from_placement(p):
     if b is None:
         return None
     return (b[0], b[1], b[2], b[3])
+
+
+def com_footprint(placement, support):
+    """Whether the placement's centre-of-mass projects inside the support footprint.
+
+    Returns True/False, or None when the centre of mass is not measured or the
+    support has no measured bbox (R-033).
+    """
+    com = placement.get("com_m")
+    if com is None:
+        return None
+    sb = support.get("bbox_m")
+    if sb is None:
+        return None
+    pt = placement["translation"]
+    st = support["translation"]
+    cx = pt["x"] + com[0]
+    cy = pt["y"] + com[1]
+    return (
+        st["x"] - sb[0] / 2.0 <= cx <= st["x"] + sb[0] / 2.0
+        and st["y"] - sb[1] / 2.0 <= cy <= st["y"] + sb[1] / 2.0
+    )
