@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from simready import jsoncaps, limits
+from simready import jsoncaps, limits, search, store
 
 from . import envelope, errors, guard
 
@@ -46,18 +46,41 @@ def _index():
     return _INDEX
 
 
-def _search_handler(query="", limit=20, **_kwargs):
+def _search_handler(
+    query="",
+    limit=20,
+    mass_kg_min=None,
+    mass_kg_max=None,
+    max_dimension_m=None,
+    min_joints=None,
+    has_grasp=None,
+    **_kwargs,
+):
     index = _index()
-    q = (query or "").strip().lower()
-    matches = [a for a in index if q in str(a.get("asset_id", "")).lower()] if q else []
-    total = len(matches)
-    return envelope.ok(
-        total_matched=total,
-        returned=matches[:limit],
-        assets=matches[:limit],
-        unfiltered=[],
-        filters=[],
-    )
+    conn = store.connect()
+    try:
+        profiles = {}
+        for a in index:
+            row = store.get_profile(conn, a["asset_id"])
+            if row is not None:
+                profiles[a["asset_id"]] = row
+    finally:
+        conn.close()
+    try:
+        result = search.search(
+            index,
+            profiles,
+            query=query,
+            limit=limit,
+            mass_kg_min=mass_kg_min,
+            mass_kg_max=mass_kg_max,
+            max_dimension_m=max_dimension_m,
+            min_joints=min_joints,
+            has_grasp=has_grasp,
+        )
+    except search.SearchError as exc:
+        return envelope.fail(exc.code, str(exc))
+    return envelope.ok(**result)
 
 
 def _stub_handler(**_kwargs):

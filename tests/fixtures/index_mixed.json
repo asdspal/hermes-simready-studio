@@ -1,0 +1,57 @@
+{
+  "assets": [
+    {
+      "id": "crate_yellow_a07",
+      "category": "crate",
+      "dataset_url": "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/crate_yellow_a07"
+    },
+    {
+      "id": "crate_blue_a01",
+      "category": "crate",
+      "dataset_url": "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/crate_blue_a01"
+    },
+    {
+      "id": "powerTool_drill_a01",
+      "category": "tool",
+      "dataset_url": "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/powerTool_drill_a01"
+    },
+    {
+      "id": "pallet_a01",
+      "category": "pallet",
+      "dataset_url": "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/pallet_a01"
+    },
+    {
+      "id": "uncached_foo_a01",
+      "category": "crate",
+      "dataset_url": "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/uncached_foo_a01"
+    },
+    {
+      "id": "uncached_bar_a02",
+      "category": "tool",
+      "dataset_url": "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/uncached_bar_a02"
+    }
+  ],
+  "profiles": {
+    "crate_yellow_a07": {
+      "mass_kg": 2.1654,
+      "max_dimension_m": 0.6015,
+      "joint_count": 0,
+      "has_grasp": true,
+      "mass_measure": "ascii_payload"
+    },
+    "powerTool_drill_a01": {
+      "mass_kg": 0.6755,
+      "max_dimension_m": 0.22,
+      "joint_count": 14,
+      "has_grasp": false,
+      "mass_measure": "ascii_payload"
+    },
+    "pallet_a01": {
+      "mass_kg": 50.7317,
+      "max_dimension_m": 1.2042,
+      "joint_count": 0,
+      "has_grasp": false,
+      "mass_measure": "ascii_payload"
+    }
+  }
+}
