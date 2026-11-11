@@ -54,6 +54,39 @@ def _verdict(scene, payload_limit_kg, grasp_target_asset_id, grasp_target_mass_k
     return "exceeded" if mass > payload_limit_kg else "ok"
 
 
+def _load_scene(conn, scene_id):
+    row = conn.execute("SELECT * FROM scene WHERE scene_id=?", (scene_id,)).fetchone()
+    if row is None:
+        return None
+    cols = [
+        d[0] for d in conn.execute("SELECT * FROM scene WHERE scene_id=?", (scene_id,)).description
+    ]
+    scene = dict(zip(cols, row, strict=False))
+    placements = [
+        dict(
+            zip(
+                [
+                    d[0]
+                    for d in conn.execute(
+                        "SELECT * FROM scene_placement WHERE scene_id=? ORDER BY prim_name",
+                        (scene_id,),
+                    ).description
+                ],
+                r,
+                strict=False,
+            )
+        )
+        for r in conn.execute(
+            "SELECT * FROM scene_placement WHERE scene_id=? ORDER BY prim_name",
+            (scene_id,),
+        ).fetchall()
+    ]
+    scene["placements"] = placements
+    scene["collisions"] = []
+    scene["stability"] = []
+    return scene
+
+
 def _validate_id(value, what):
     if not paths._NAME_ALLOW.match(value or ""):
         return envelope.fail(errors.ErrorCode.bad_argument, f"invalid {what}: {value!r}")
@@ -105,6 +138,14 @@ def compose(
     # Idempotency: same request -> stored scene.
     conn = store.connect()
     try:
+        existing = conn.execute("SELECT 1 FROM scene WHERE scene_id=?", (scene_id,)).fetchone()
+        if existing is not None:
+            return envelope.ok(
+                scene=_load_scene(conn, scene_id),
+                degraded=False,
+                message="scene already exists",
+            )
+
         usda_text = write_scene(scene_name, placement_dicts)
         Path(usda_path).parent.mkdir(parents=True, exist_ok=True)
         Path(usda_path).write_text(usda_text)
