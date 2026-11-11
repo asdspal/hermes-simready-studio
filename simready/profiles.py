@@ -3,17 +3,23 @@
 Default path reads the five ASCII files — no ``pxr`` required (R-013).
 ``profile()`` resolves the cache first, fetches the five files on a miss,
 parses the physics payload, upserts the row and refreshes the guard's mass
-mirror (SD-08) before returning.
+mirror (SD-08) before returning. With ``include_bbox`` it additionally fetches
+the root stage(s) from ``root_usds.json``, verifies each against the BOM
+sha256, and measures the exact AABB through ``pxr`` (R-015). When ``pxr`` is
+absent the ASCII fields are still returned with ``bbox_source="unavailable"``
+(R-016).
 """
 
 from __future__ import annotations
 
+import hashlib
 import os
 import time
 from datetime import UTC, datetime
 
-from simready import guard, hf_client, jsoncaps, limits, store
+from simready import geometry, guard, hf_client, jsoncaps, limits, store
 from simready.ascii_usd import count_joints, has_grasp, parse
+from simready.errors import ErrorCode
 
 _PACKAGE = "com.nvidia.simready.packaging.json"
 _BOM = ".metadata/com.nvidia.simready.packaging.bom.json"
@@ -23,6 +29,16 @@ _PHYSICS = "simready_usd/payloads/Physics/physics.usda"
 PROFILE_PATHS = (_PACKAGE, _BOM, _ROOTS, _BASE, _PHYSICS)
 
 _DATASET = "nvidia/simready-assets"
+
+
+class ProfileError(Exception):
+    """A profile resolution failure carrying an error code."""
+
+    def __init__(self, code, message, asset_id=None):
+        self.code = code
+        self.message = message
+        self.asset_id = asset_id
+        super().__init__(message)
 
 
 def _manifest_url(asset_id, path):
@@ -72,9 +88,15 @@ def _row_to_profile(row, cache_state, bytes_fetched, files_fetched, elapsed_ms):
             "mass_kg": row["mass_kg"],
             "mass_measure": row["mass_measure"],
             "com_m": None if row["com_x"] is None else [row["com_x"], row["com_y"], row["com_z"]],
-            "bbox_m": None,
-            "bbox_source": row["bbox_source"],
+            "bbox_m": None
+            if row["bbox_x"] is None
+            else [
+                row["bbox_x"],
+                row["bbox_y"],
+                row["bbox_z"],
+            ],
             "bbox_min_z": row["bbox_min_z"],
+            "bbox_source": row["bbox_source"],
             "friction": {
                 "static": row["static_friction"],
                 "dynamic": row["dynamic_friction"],
@@ -92,6 +114,22 @@ def _row_to_profile(row, cache_state, bytes_fetched, files_fetched, elapsed_ms):
     }
 
 
+def _parse_bom(bom_bytes):
+    """Return {relative_path: sha256} for the usd entries in the BOM."""
+    bom = jsoncaps.loads(
+        bom_bytes,
+        max_bytes=limits.JSON_MAX_BYTES,
+        max_depth=limits.JSON_MAX_DEPTH,
+        max_keys=limits.JSON_MAX_KEYS,
+    )
+    expected = {}
+    for item in bom.get("items", []):
+        rel = item.get("relative_path", "")
+        if rel.lower().endswith((".usd", ".usda")):
+            expected[rel] = item.get("hash", {}).get("sha256")
+    return expected
+
+
 def profile(asset_id, include_bbox=False, refresh=False):
     start = time.perf_counter()
     conn = store.connect()
@@ -105,11 +143,13 @@ def profile(asset_id, include_bbox=False, refresh=False):
                 )
 
         bytes_fetched = 0
+        files_fetched = 0
         bodies = {}
         for path in PROFILE_PATHS:
             res = hf_client.get(_manifest_url(asset_id, path), max_bytes=limits.JSON_MAX_BYTES)
             bodies[path] = res.bytes
             bytes_fetched += len(res.bytes)
+            files_fetched += 1
 
         packaging = jsoncaps.loads(
             bodies[_PACKAGE],
@@ -129,6 +169,47 @@ def profile(asset_id, include_bbox=False, refresh=False):
         mass = base_attrs.get("mass_kg", physics_attrs.get("mass_kg"))
         com = base_attrs.get("com_m", physics_attrs.get("com_m"))
 
+        bbox_source = "not_requested"
+        bbox_x = bbox_y = bbox_z = bbox_min_z = None
+
+        if include_bbox:
+            expected_hashes = _parse_bom(bodies[_BOM])
+            roots = jsoncaps.loads(
+                bodies[_ROOTS],
+                max_bytes=limits.JSON_MAX_BYTES,
+                max_depth=limits.JSON_MAX_DEPTH,
+                max_keys=limits.JSON_MAX_KEYS,
+            )
+            root_entries = roots.get("entries", [])
+            geom_files = {}
+            for entry in root_entries:
+                res = hf_client.get(
+                    _manifest_url(asset_id, entry), max_bytes=limits.GEOMETRY_MAX_BYTES
+                )
+                geom_files[entry] = res.bytes
+                bytes_fetched += len(res.bytes)
+                files_fetched += 1
+                expected = expected_hashes.get(entry)
+                if expected is not None:
+                    actual = hashlib.sha256(res.bytes).hexdigest()
+                    if actual != expected:
+                        raise ProfileError(
+                            ErrorCode.payload_hash_mismatch,
+                            f"geometry hash mismatch for {entry}",
+                            asset_id=asset_id,
+                        )
+            try:
+                b = geometry.bbox(asset_id, geom_files, root_rel_path=root_entries[0])
+                bbox_x, bbox_y, bbox_z = b["x"], b["y"], b["z"]
+                bbox_min_z = b["min_z"]
+                bbox_source = "usd_core"
+            except ImportError:
+                bbox_source = "unavailable"
+            except ProfileError:
+                raise
+            except Exception:
+                bbox_source = "unavailable"
+
         row = {
             "asset_id": asset_id,
             "package_hash": package_hash,
@@ -139,11 +220,11 @@ def profile(asset_id, include_bbox=False, refresh=False):
             "com_x": com[0] if com else None,
             "com_y": com[1] if com else None,
             "com_z": com[2] if com else None,
-            "bbox_x": None,
-            "bbox_y": None,
-            "bbox_z": None,
-            "bbox_min_z": None,
-            "bbox_source": "not_requested",
+            "bbox_x": bbox_x,
+            "bbox_y": bbox_y,
+            "bbox_z": bbox_z,
+            "bbox_min_z": bbox_min_z,
+            "bbox_source": bbox_source,
             "static_friction": physics_attrs.get(
                 "static_friction", base_attrs.get("static_friction")
             ),
@@ -155,13 +236,15 @@ def profile(asset_id, include_bbox=False, refresh=False):
             "joint_count": count_joints(base_text) + count_joints(physics_text),
             "has_grasp": 1 if (has_grasp(base_text) or has_grasp(physics_text)) else 0,
             "bytes_fetched": bytes_fetched,
-            "files_fetched": len(PROFILE_PATHS),
+            "files_fetched": files_fetched,
             "fetched_at": _now(),
         }
         store.upsert_profile(conn, row)
         if mass is not None:
             guard.MASS_MIRROR[asset_id] = mass
         elapsed_ms = (time.perf_counter() - start) * 1000
-        return _row_to_profile(row, "miss", bytes_fetched, len(PROFILE_PATHS), elapsed_ms)
+        return _row_to_profile(row, "miss", bytes_fetched, files_fetched, elapsed_ms)
+    except ProfileError:
+        raise
     finally:
         conn.close()

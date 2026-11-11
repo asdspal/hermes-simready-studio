@@ -1,0 +1,19 @@
+{
+  "format_version": "1.0",
+  "package_id": "simready.hf.nvidia.simready-assets.crate_yellow_a07.2026.10.09_003116087290",
+  "license": "CC-BY-4.0",
+  "metadata": [
+    {
+      "name": "com.nvidia.simready.packaging.bom.json",
+      "hash": {
+        "sha256": "5ac9f02ca55eb116ab290e780d9ddd677c7497278752c04e28dc0fed76ce9097"
+      }
+    }
+  ],
+  "content_hash": {
+    "sha256": "45fd62de2c5d03fa75361c014b3dc31189665f5270a5303637911262ebf41a47"
+  },
+  "package_hash": {
+    "sha256": "452061c3109dba8960866d9c6e2afa8ff04ffca649565e5b99d76d25bfd814c8"
+  }
+}
