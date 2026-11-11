@@ -1,0 +1,21 @@
+name: hermes-simready-studio
+version: 0.1.0
+description: Measure real SimReady assets and compose workcells in Hermes Desktop
+author: hermes-simready-studio maintainers
+license: MIT
+requires_hermes: ">=0.21.5"
+provides_tools:
+  - simready_search
+  - simready_inspect
+  - simready_compose
+  - simready_upgrade
+provides_hooks:
+  - pre_tool_call
+python_dependencies: []
+config_schema:
+  hf_endpoint:
+    type: string
+    default: https://huggingface.co
+  max_download_mb:
+    type: integer
+    default: 100
