@@ -8,11 +8,14 @@ time; WAL lets the read route proceed without blocking a tool write.
 from __future__ import annotations
 
 import sqlite3
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from simready import paths
 
 _SCHEMA = (Path(__file__).resolve().parent / "schema.sql").read_text()
+
+TTL_SECONDS = 30 * 24 * 3600
 
 
 def connect():
@@ -63,3 +66,18 @@ def latest_scene_row(conn):
     if row is None:
         return None
     return {d[0]: v for d, v in zip(cur.description, row, strict=False)}
+
+
+def sweep(conn, cutoff_ts=None):
+    """Delete asset_profile rows older than the cutoff (R-017's TTL sweep).
+
+    Returns the number of rows deleted. ``cutoff_ts`` defaults to now minus the
+    TTL.
+    """
+    if cutoff_ts is None:
+        cutoff_ts = (datetime.now(UTC) - timedelta(seconds=TTL_SECONDS)).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
+    cur = conn.execute("DELETE FROM asset_profile WHERE fetched_at < ?", (cutoff_ts,))
+    conn.commit()
+    return cur.rowcount

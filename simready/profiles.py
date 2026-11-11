@@ -33,6 +33,8 @@ _DATASET = "nvidia/simready-assets"
 
 _TTL_SECONDS = 30 * 24 * 3600
 
+_SWEEPED = False
+
 
 class ProfileError(Exception):
     """A profile resolution failure carrying an error code."""
@@ -146,6 +148,10 @@ def profile(asset_id, include_bbox=False, refresh=False):
     start = time.perf_counter()
     conn = store.connect()
     try:
+        global _SWEEPED
+        if not _SWEEPED:
+            store.sweep(conn)
+            _SWEEPED = True
         if not refresh:
             cached = store.get_profile(conn, asset_id)
             if cached is not None and clock.now() - _parse_ts(cached["fetched_at"]) < _TTL_SECONDS:
