@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hermes-simready-studio"
+version = "0.1.0"
+description = "Hermes Agent plugin: measure real SimReady assets and compose workcells"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "hermes-simready-studio maintainers"}]
+
+[tool.pytest.ini_options]
+addopts = "-q -p no:cacheprovider --strict-markers"
+markers = ["live: touches the real huggingface.co endpoint; excluded from CI"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
