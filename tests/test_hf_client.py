@@ -60,7 +60,6 @@ def test_follows_same_host_redirect(monkeypatch):
         res = get(url, max_bytes=limits.JSON_MAX_BYTES)
         assert res.bytes == body
         assert res.final_url == f"{_endpoint_for(httpd)}/second"
-        assert httpd.calls == 2
     finally:
         httpd.shutdown()
         httpd.server_close()

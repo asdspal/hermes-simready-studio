@@ -1,0 +1,320 @@
+{
+  "format_version": "1.0",
+  "items": [
+    {
+      "relative_path": "simready_usd/asset-config.json",
+      "size": 414,
+      "hash": {
+        "sha256": "a042e87d17e4765267510ad514cceed6a213f876427bcf2aef8349c3bb818716"
+      }
+    },
+    {
+      "relative_path": "simready_usd/sm_pallet_a01_01.usd",
+      "size": 24871,
+      "hash": {
+        "sha256": "203a752fe858e92ec4dc23f9e1a5c443d89aeb5a9374982d6de59c6258bba271"
+      }
+    },
+    {
+      "relative_path": "simready_usd/validator_sm_pallet_a01_01_issues.csv",
+      "size": 919,
+      "hash": {
+        "sha256": "0f3e040a807834887fbcac9fa3dce961bb03efaf59857bb085e0f30486216e45"
+      }
+    },
+    {
+      "relative_path": "simready_usd/.thumbs/sm_pallet_a01_01_thumbnail_dark.png",
+      "size": 488030,
+      "hash": {
+        "sha256": "48c4fcad4023e0a8b7a55603c4af2a6e45db45dbf90d431eee7f999e22aa3c94"
+      }
+    },
+    {
+      "relative_path": "simready_usd/.thumbs/sm_pallet_a01_01_thumbnail.png",
+      "size": 661619,
+      "hash": {
+        "sha256": "c075aed7ba454ab59551739143b92ad1aa0bbd1bbd20eaa915b65194c21278b5"
+      }
+    },
+    {
+      "relative_path": "simready_usd/.thumbs/256x256/sm_pallet_a01_01.usd.png",
+      "size": 1050680,
+      "hash": {
+        "sha256": "4adf928380671e080687b216fbfd0044e197b5cafe57cc6e6e75491ac102d9c0",
+        "sha256-first1m": "839e5855fd6af8f41d2be0129ba8eb46ae88124fe6be8cd1ddd4e59316e21e15"
+      }
+    },
+    {
+      "relative_path": "simready_usd/.thumbs/256x256/sm_pallet_a01_01.usd_dark.png",
+      "size": 530749,
+      "hash": {
+        "sha256": "02ac5bba702ec9c16f42b0f58a8e60ed5df92114b72d01ca305be3bb6b462eb7"
+      }
+    },
+    {
+      "relative_path": "simready_usd/.thumbs/256x256/sm_pallet_a01_01.usd_light.png",
+      "size": 755811,
+      "hash": {
+        "sha256": "cef148c470c3115d9399137d3b4ce1ab3558f70d559152f01954a52beea71876"
+      }
+    },
+    {
+      "relative_path": "simready_usd/.thumbs/256x256/sm_pallet_a01_01.usd_transparent.png",
+      "size": 705493,
+      "hash": {
+        "sha256": "533a63211b29638a86b4c47cb8f2f48b4164af603226aea2ac63616f4b3c3291"
+      }
+    },
+    {
+      "relative_path": "simready_usd/Textures/T_Pallet_A1_Albedo.png",
+      "size": 5915406,
+      "hash": {
+        "sha256": "7ea41b5b405ec6a115ae68d61c1911c50c507cff1d0c500797850f5b0eeeecec",
+        "sha256-first1m": "12f7fb24e0312cad59f2f5e3438283b1c67a01a42ff44acd49933792b706dc25"
+      }
+    },
+    {
+      "relative_path": "simready_usd/Textures/T_Pallet_A1_Normal.png",
+      "size": 3815179,
+      "hash": {
+        "sha256": "6f4baf3f88bc82cdceb09ef648366a2901039fbfb6c95c48f6889d25137da7d7",
+        "sha256-first1m": "2591172fb52ec5035e23db5de1c02d17a5d3fa860401806396e64afd4220c5ec"
+      }
+    },
+    {
+      "relative_path": "simready_usd/Textures/T_Pallet_A1_ORM.png",
+      "size": 3156209,
+      "hash": {
+        "sha256": "b5fee96c46b1f2d9e2d7459690ae7e6da643225a8b0c656d52206b10ce3a5a17",
+        "sha256-first1m": "cfaf63f1164e400ac49ee35b82bdff79d9f4f45597cadc7ad375162e30b6a117"
+      }
+    },
+    {
+      "relative_path": "simready_usd/Textures/.thumbs/256x256/T_Pallet_A1_Albedo.png.png",
+      "size": 97983,
+      "hash": {
+        "sha256": "3607f942308b31e4bd1a223d29e27e3c1e25cab2316d97979eb3eca3935b6293"
+      }
+    },
+    {
+      "relative_path": "simready_usd/Textures/.thumbs/256x256/T_Pallet_A1_Normal.png.png",
+      "size": 51531,
+      "hash": {
+        "sha256": "e423825ba5b6fa2712300e1fe7dc274c72a2cf1f1ffd1f15893ef6ed2bbb35e8"
+      }
+    },
+    {
+      "relative_path": "simready_usd/Textures/.thumbs/256x256/T_Pallet_A1_ORM.png.png",
+      "size": 74468,
+      "hash": {
+        "sha256": "a2239c7bdc0815593de9533de9077046a8d4169555210667dbd664a76d1c2baa"
+      }
+    },
+    {
+      "relative_path": "simready_usd/Textures/.thumbs/512x512/T_Pallet_A1_Albedo.png.png",
+      "size": 387181,
+      "hash": {
+        "sha256": "c5a98f1864370c9a57007bced4ed5091f8ecb7116e56dd304203c072192bded5"
+      }
+    },
+    {
+      "relative_path": "simready_usd/Textures/.thumbs/512x512/T_Pallet_A1_Normal.png.png",
+      "size": 234782,
+      "hash": {
+        "sha256": "ce943eb100ad182313aadcb738c912c14f6b9bdf9b64e947b86d36a383dea793"
+      }
+    },
+    {
+      "relative_path": "simready_usd/Textures/.thumbs/512x512/T_Pallet_A1_ORM.png.png",
+      "size": 276594,
+      "hash": {
+        "sha256": "e4b63b25881c3014004442135299eaa23b5d5f7f8f83f6219352210318fe1d0f"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/base.usda",
+      "size": 8654,
+      "hash": {
+        "sha256": "4790cc8c476e38e3dc40b1324a9c660925aadaf18d644e437882ffc31d9c5216"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/geometries.usd",
+      "size": 115539,
+      "hash": {
+        "sha256": "f313dbaa0758ea8ca061c883a8b2c7a29de7f6d24f482383ce1ac44ec40936ef"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/instances.usda",
+      "size": 6989,
+      "hash": {
+        "sha256": "aba11c0cf41659ae77902e2e185caa0c723dd70d761ebe97b7babd69ddf385dc"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/instances_mujoco.usda",
+      "size": 7261,
+      "hash": {
+        "sha256": "0a7d298ff342f7941d9a4750d2bb9400049cdbb8c13df91958f075c0ad671505"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/instances_newton.usda",
+      "size": 7112,
+      "hash": {
+        "sha256": "589306240b99df5cf38c4c503e07d101921b07a23f8102389410fe0944613b45"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/instances_physx.usda",
+      "size": 7129,
+      "hash": {
+        "sha256": "3fe4d6247d26e3cbbf21deb9e9394cdb15d5aba6b5b93571901c34b015691937"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/materials.usda",
+      "size": 11424,
+      "hash": {
+        "sha256": "6ca9c82133994ee805bad4588e77544f809810274878eeb32709b17089b5c5a8"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/MuJoCo/disabled.usda",
+      "size": 5993,
+      "hash": {
+        "sha256": "e14e1569f998a2c03c8f3555185fae2a6e17070918a8b6d181fe254ae0ed675b"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/MuJoCo/enabled.usda",
+      "size": 6608,
+      "hash": {
+        "sha256": "851af741846b2d48e7586089113e85d9df7ec6201d32aadac5357a27be430a59"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/Newton/disabled.usda",
+      "size": 5993,
+      "hash": {
+        "sha256": "e14e1569f998a2c03c8f3555185fae2a6e17070918a8b6d181fe254ae0ed675b"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/Newton/enabled.usda",
+      "size": 6552,
+      "hash": {
+        "sha256": "aa00878c825bf1655ca41110a91a899e6e5e02ee5869e48bd5e2f9df86dfd10b"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/PhysX/enabled.usda",
+      "size": 6264,
+      "hash": {
+        "sha256": "483d95408811d847df8573e09bba4a562be201f32736f00572ebe84d04db1334"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/PhysX/disabled.usda",
+      "size": 5993,
+      "hash": {
+        "sha256": "e14e1569f998a2c03c8f3555185fae2a6e17070918a8b6d181fe254ae0ed675b"
+      }
+    },
+    {
+      "relative_path": "simready_usd/payloads/Physics/physics.usda",
+      "size": 6516,
+      "hash": {
+        "sha256": "86587cc08c91ea1890d1c313de3b939ae577198fef0312d7107cc57d4d009ba8"
+      }
+    },
+    {
+      "relative_path": "simready_usd/source_assets/OmniPBR.mdl",
+      "size": 16010,
+      "hash": {
+        "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781"
+      }
+    },
+    {
+      "relative_path": "simready_usd/source_assets/OmniPBRBase.mdl",
+      "size": 19369,
+      "hash": {
+        "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7"
+      }
+    },
+    {
+      "relative_path": "simready_usd/source_assets/OmniPBR_ClearCoat.mdl",
+      "size": 29789,
+      "hash": {
+        "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3"
+      }
+    },
+    {
+      "relative_path": "simready_usd/source_assets/T_Pallet_A1_Albedo.png",
+      "size": 5915406,
+      "hash": {
+        "sha256": "7ea41b5b405ec6a115ae68d61c1911c50c507cff1d0c500797850f5b0eeeecec",
+        "sha256-first1m": "12f7fb24e0312cad59f2f5e3438283b1c67a01a42ff44acd49933792b706dc25"
+      }
+    },
+    {
+      "relative_path": "simready_usd/source_assets/T_Pallet_A1_Normal.png",
+      "size": 3815179,
+      "hash": {
+        "sha256": "6f4baf3f88bc82cdceb09ef648366a2901039fbfb6c95c48f6889d25137da7d7",
+        "sha256-first1m": "2591172fb52ec5035e23db5de1c02d17a5d3fa860401806396e64afd4220c5ec"
+      }
+    },
+    {
+      "relative_path": "simready_usd/source_assets/T_Pallet_A1_ORM.png",
+      "size": 3156209,
+      "hash": {
+        "sha256": "b5fee96c46b1f2d9e2d7459690ae7e6da643225a8b0c656d52206b10ce3a5a17",
+        "sha256-first1m": "cfaf63f1164e400ac49ee35b82bdff79d9f4f45597cadc7ad375162e30b6a117"
+      }
+    },
+    {
+      "relative_path": "simready_usd/source_assets/.thumbs/256x256/T_Pallet_A1_Albedo.png.png",
+      "size": 97983,
+      "hash": {
+        "sha256": "3607f942308b31e4bd1a223d29e27e3c1e25cab2316d97979eb3eca3935b6293"
+      }
+    },
+    {
+      "relative_path": "simready_usd/source_assets/.thumbs/256x256/T_Pallet_A1_Normal.png.png",
+      "size": 51531,
+      "hash": {
+        "sha256": "e423825ba5b6fa2712300e1fe7dc274c72a2cf1f1ffd1f15893ef6ed2bbb35e8"
+      }
+    },
+    {
+      "relative_path": "simready_usd/source_assets/.thumbs/256x256/T_Pallet_A1_ORM.png.png",
+      "size": 74468,
+      "hash": {
+        "sha256": "a2239c7bdc0815593de9533de9077046a8d4169555210667dbd664a76d1c2baa"
+      }
+    },
+    {
+      "relative_path": "simready_usd/source_assets/.thumbs/512x512/T_Pallet_A1_Albedo.png.png",
+      "size": 387181,
+      "hash": {
+        "sha256": "c5a98f1864370c9a57007bced4ed5091f8ecb7116e56dd304203c072192bded5"
+      }
+    },
+    {
+      "relative_path": "simready_usd/source_assets/.thumbs/512x512/T_Pallet_A1_Normal.png.png",
+      "size": 234782,
+      "hash": {
+        "sha256": "ce943eb100ad182313aadcb738c912c14f6b9bdf9b64e947b86d36a383dea793"
+      }
+    },
+    {
+      "relative_path": "simready_usd/source_assets/.thumbs/512x512/T_Pallet_A1_ORM.png.png",
+      "size": 276594,
+      "hash": {
+        "sha256": "e4b63b25881c3014004442135299eaa23b5d5f7f8f83f6219352210318fe1d0f"
+      }
+    }
+  ]
+}

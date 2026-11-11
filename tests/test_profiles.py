@@ -79,7 +79,7 @@ def hf_fixture(tmp_path, monkeypatch):
     paths.reset_root()
     files = {}
     for rel in PROFILE_PATHS:
-        files[(ASSET, rel)] = (FIXTURES / rel).read_bytes()
+        files[(ASSET, rel)] = (FIXTURES / ASSET / rel).read_bytes()
     physics_no_mass = files[(ASSET, "simready_usd/payloads/Physics/physics.usda")].replace(
         b"custom double pxr:usd:physics_mass = 2.1654441271170835\n", b""
     )
