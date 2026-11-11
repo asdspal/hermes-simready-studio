@@ -8,7 +8,9 @@ parsed or buffered in full.
 
 from __future__ import annotations
 
+import email.utils
 import os
+import time
 import urllib.error
 import urllib.request
 from urllib.parse import urlparse
@@ -28,6 +30,34 @@ class HostNotAllowed(Exception):
 
 class PayloadCapExceeded(Exception):
     """A response body exceeded ``max_bytes`` before parsing completed."""
+
+    def __init__(self, observed, cap):
+        self.observed = observed
+        self.cap = cap
+        super().__init__(f"payload_cap_exceeded: bytes ({observed} > {cap})")
+
+
+class FetchError(Exception):
+    """A fetch failed; carries the HTTP status (None for non-HTTP failures)."""
+
+    def __init__(self, status, message, retry_after=None):
+        self.status = status
+        self.retry_after = retry_after
+        super().__init__(message)
+
+
+def _parse_retry_after(headers):
+    value = headers.get("Retry-After")
+    if value is None:
+        return None
+    try:
+        return int(value)
+    except ValueError:
+        try:
+            stamp = email.utils.parsedate_to_datetime(value).timestamp()
+            return max(0, int(stamp - time.time()))
+        except Exception:
+            return None
 
 
 def _endpoint():
@@ -98,8 +128,11 @@ def get(url, max_bytes, timeout=None):
         raise
     except HostNotAllowed:
         raise
+    except urllib.error.HTTPError as exc:  # transient or permanent HTTP failure
+        retry_after = _parse_retry_after(exc.headers)
+        raise FetchError(exc.code, f"HTTP {exc.code}", retry_after=retry_after) from exc
     except Exception as exc:  # network failures surface as a named network error
-        raise RuntimeError(f"network_error: {exc}") from exc
+        raise FetchError(None, f"network_error: {exc}") from exc
 
     body = b"".join(chunks)
     return _FetchResult(body, final_url)

@@ -17,9 +17,10 @@ import os
 import time
 from datetime import UTC, datetime
 
-from simready import geometry, guard, hf_client, jsoncaps, limits, store
+from simready import clock, geometry, guard, hf_client, jsoncaps, limits, retry, store
 from simready.ascii_usd import count_joints, has_grasp, parse
 from simready.errors import ErrorCode
+from simready.hf_client import FetchError
 
 _PACKAGE = "com.nvidia.simready.packaging.json"
 _BOM = ".metadata/com.nvidia.simready.packaging.bom.json"
@@ -29,6 +30,8 @@ _PHYSICS = "simready_usd/payloads/Physics/physics.usda"
 PROFILE_PATHS = (_PACKAGE, _BOM, _ROOTS, _BASE, _PHYSICS)
 
 _DATASET = "nvidia/simready-assets"
+
+_TTL_SECONDS = 30 * 24 * 3600
 
 
 class ProfileError(Exception):
@@ -48,6 +51,12 @@ def _manifest_url(asset_id, path):
 
 def _now():
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _parse_ts(value):
+    from datetime import datetime
+
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
 
 
 def _empty(asset_id, package_hash):
@@ -78,39 +87,42 @@ def _empty(asset_id, package_hash):
     }
 
 
-def _row_to_profile(row, cache_state, bytes_fetched, files_fetched, elapsed_ms):
+def _row_to_profile(row, cache_state, bytes_fetched, files_fetched, elapsed_ms, stale_age_s=None):
+    profile_block = {
+        "mass_kg": row["mass_kg"],
+        "mass_measure": row["mass_measure"],
+        "com_m": None if row["com_x"] is None else [row["com_x"], row["com_y"], row["com_z"]],
+        "bbox_m": None
+        if row["bbox_x"] is None
+        else [
+            row["bbox_x"],
+            row["bbox_y"],
+            row["bbox_z"],
+        ],
+        "bbox_min_z": row["bbox_min_z"],
+        "bbox_source": row["bbox_source"],
+        "friction": {
+            "static": row["static_friction"],
+            "dynamic": row["dynamic_friction"],
+        },
+        "restitution": row["restitution"],
+        "density": row["density"],
+        "joint_count": row["joint_count"],
+        "has_grasp": bool(row["has_grasp"]),
+        "package_id": row["package_id"],
+        "package_hash": row["package_hash"],
+        "license": row["license"],
+        "dataset_url": f"https://huggingface.co/datasets/{_DATASET}/tree/main/{row['asset_id']}",
+        "fetched_at": row["fetched_at"],
+    }
+    if stale_age_s is not None:
+        profile_block["stale_age_s"] = round(stale_age_s, 3)
     return {
         "cache_state": cache_state,
         "bytes_fetched": bytes_fetched,
         "files_fetched": files_fetched,
         "elapsed_ms": elapsed_ms,
-        "profile": {
-            "mass_kg": row["mass_kg"],
-            "mass_measure": row["mass_measure"],
-            "com_m": None if row["com_x"] is None else [row["com_x"], row["com_y"], row["com_z"]],
-            "bbox_m": None
-            if row["bbox_x"] is None
-            else [
-                row["bbox_x"],
-                row["bbox_y"],
-                row["bbox_z"],
-            ],
-            "bbox_min_z": row["bbox_min_z"],
-            "bbox_source": row["bbox_source"],
-            "friction": {
-                "static": row["static_friction"],
-                "dynamic": row["dynamic_friction"],
-            },
-            "restitution": row["restitution"],
-            "density": row["density"],
-            "joint_count": row["joint_count"],
-            "has_grasp": bool(row["has_grasp"]),
-            "package_id": row["package_id"],
-            "package_hash": row["package_hash"],
-            "license": row["license"],
-            "dataset_url": f"https://huggingface.co/datasets/{_DATASET}/tree/main/{row['asset_id']}",
-            "fetched_at": row["fetched_at"],
-        },
+        "profile": profile_block,
     }
 
 
@@ -136,7 +148,7 @@ def profile(asset_id, include_bbox=False, refresh=False):
     try:
         if not refresh:
             cached = store.get_profile(conn, asset_id)
-            if cached is not None:
+            if cached is not None and clock.now() - _parse_ts(cached["fetched_at"]) < _TTL_SECONDS:
                 elapsed_ms = (time.perf_counter() - start) * 1000
                 return _row_to_profile(
                     cached, "hit", cached["bytes_fetched"], cached["files_fetched"], elapsed_ms
@@ -145,11 +157,34 @@ def profile(asset_id, include_bbox=False, refresh=False):
         bytes_fetched = 0
         files_fetched = 0
         bodies = {}
-        for path in PROFILE_PATHS:
-            res = hf_client.get(_manifest_url(asset_id, path), max_bytes=limits.JSON_MAX_BYTES)
-            bodies[path] = res.bytes
-            bytes_fetched += len(res.bytes)
-            files_fetched += 1
+        try:
+            for path in PROFILE_PATHS:
+                res = retry.with_retry(
+                    lambda p=path: hf_client.get(
+                        _manifest_url(asset_id, p), max_bytes=limits.JSON_MAX_BYTES
+                    ),
+                    attempts=3,
+                    delays=(0.4, 1.2, 3.6),
+                    cap=12.0,
+                )
+                bodies[path] = res.bytes
+                bytes_fetched += len(res.bytes)
+                files_fetched += 1
+        except FetchError as exc:
+            cached = store.get_profile(conn, asset_id)
+            if cached is not None:
+                elapsed_ms = (time.perf_counter() - start) * 1000
+                return _row_to_profile(
+                    cached,
+                    "stale",
+                    cached["bytes_fetched"],
+                    cached["files_fetched"],
+                    elapsed_ms,
+                    stale_age_s=clock.now() - _parse_ts(cached["fetched_at"]),
+                )
+            if exc.status == 404:
+                raise ProfileError(ErrorCode.asset_not_found, str(exc), asset_id=asset_id) from exc
+            raise ProfileError(ErrorCode.network_error, str(exc), asset_id=asset_id) from exc
 
         packaging = jsoncaps.loads(
             bodies[_PACKAGE],
@@ -183,8 +218,13 @@ def profile(asset_id, include_bbox=False, refresh=False):
             root_entries = roots.get("entries", [])
             geom_files = {}
             for entry in root_entries:
-                res = hf_client.get(
-                    _manifest_url(asset_id, entry), max_bytes=limits.GEOMETRY_MAX_BYTES
+                res = retry.with_retry(
+                    lambda e=entry: hf_client.get(
+                        _manifest_url(asset_id, e), max_bytes=limits.GEOMETRY_MAX_BYTES
+                    ),
+                    attempts=3,
+                    delays=(0.4, 1.2, 3.6),
+                    cap=12.0,
                 )
                 geom_files[entry] = res.bytes
                 bytes_fetched += len(res.bytes)
