@@ -17,7 +17,7 @@ from pathlib import Path
 from simready import envelope, errors, guard, paths, store
 from simready.layout import com_footprint, place
 from simready.profiles import profile
-from simready.usda import write_attribution, write_scene
+from simready.usda import round_trip, write_attribution, write_scene
 
 
 def _now():
@@ -31,18 +31,6 @@ def _canonical(asset_ids, support_asset_id, scene_name):
         "scene_name": scene_name,
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
-
-
-def _round_trip(usda_path):
-    try:
-        from pxr import Usd
-    except ImportError:
-        return "unavailable"
-    try:
-        Usd.Stage.Open(str(usda_path))
-        return "ok"
-    except Exception:
-        return "failed"
 
 
 def _verdict(scene, payload_limit_kg, grasp_target_asset_id, grasp_target_mass_kg=None):
@@ -123,7 +111,7 @@ def compose(
         Path(attribution_path).parent.mkdir(parents=True, exist_ok=True)
         write_attribution(attribution_path, placement_dicts, profiles)
 
-        usd_round_trip = _round_trip(usda_path)
+        usd_round_trip = round_trip(usda_path)
 
         total_mass = 0.0
         for p in placement_dicts:
