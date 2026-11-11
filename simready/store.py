@@ -11,7 +11,7 @@ import sqlite3
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from simready import paths
+from simready.paths import root
 
 _SCHEMA = (Path(__file__).resolve().parent / "schema.sql").read_text()
 
@@ -19,9 +19,9 @@ TTL_SECONDS = 30 * 24 * 3600
 
 
 def connect():
-    root = paths.root()
-    root.mkdir(parents=True, exist_ok=True)
-    db = root / "studio.db"
+    data_root = root()
+    data_root.mkdir(parents=True, exist_ok=True)
+    db = data_root / "studio.db"
     conn = sqlite3.connect(db)
     try:
         conn.execute("PRAGMA journal_mode=wal")

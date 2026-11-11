@@ -183,23 +183,27 @@ _TOOL_SCHEMAS = {
     },
 }
 
-_HANDLERS = {
-    "simready_search": _search_handler,
-    "simready_inspect": _stub_handler,
-    "simready_compose": _stub_handler,
-    "simready_upgrade": _stub_handler,
-}
-
 COMMAND_HANDLER = _command_handler
 
 
 def register(ctx):
+    # Import the heavier handler modules lazily so the plugin body stays light
+    # and pxr never enters sys.modules at import time (R-016, R-077).
+    from simready import compose, profiles, upgrade
+
+    handlers = {
+        "simready_search": _search_handler,
+        "simready_inspect": profiles.profile,
+        "simready_compose": compose.compose,
+        "simready_upgrade": upgrade.upgrade,
+    }
+
     for name in TOOL_NAMES:
         ctx.register_tool(
             name,
             TOOLSET,
             _TOOL_SCHEMAS[name],
-            _HANDLERS[name],
+            handlers[name],
             description=f"{name} — hermes-simready-studio",
         )
     ctx.register_hook("pre_tool_call", guard.pre_tool_call)
