@@ -10,8 +10,9 @@ description=...), matching the installed host signature.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
+
+from simready import jsoncaps, limits
 
 from . import envelope, errors, guard
 
@@ -34,7 +35,12 @@ def _index():
         _INDEX = []
         if path.exists():
             try:
-                _INDEX = json.loads(path.read_text())
+                _INDEX = jsoncaps.loads(
+                    path.read_bytes(),
+                    max_bytes=limits.JSON_MAX_BYTES,
+                    max_depth=limits.JSON_MAX_DEPTH,
+                    max_keys=limits.JSON_MAX_KEYS,
+                )
             except (OSError, ValueError):
                 _INDEX = []
     return _INDEX

@@ -89,3 +89,29 @@ def resolve_under(subdir, name, ext=""):
         raise PathRejected(name, "resolved path escapes the data root") from None
 
     return resolved
+
+
+def validate_remote(rel, asset_root):
+    """Validate a BOM ``relative_path`` before using it for a URL or cache path.
+
+    Same rules as a caller path (no NUL, not absolute, no traversal, allowlisted
+    segments) plus a resolved-prefix check under ``asset_root``
+    (``plugin_data_dir()/usd/<asset>/<package_hash>/``).
+    """
+    asset_root = Path(asset_root)
+    if "\x00" in rel:
+        raise PathRejected(rel, "NUL byte")
+    if Path(rel).is_absolute():
+        raise PathRejected(rel, "absolute path")
+    for part in rel.split("/"):
+        if part in ("..", "."):
+            raise PathRejected(rel, "traversal segment")
+        if not _NAME_ALLOW.match(part):
+            raise PathRejected(rel, f"disallowed segment {part!r}")
+    resolved = (asset_root / rel).resolve()
+    root_resolved = asset_root.resolve()
+    try:
+        resolved.relative_to(root_resolved)
+    except ValueError:
+        raise PathRejected(rel, "resolved path escapes the asset root") from None
+    return resolved

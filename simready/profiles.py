@@ -8,12 +8,11 @@ mirror (SD-08) before returning.
 
 from __future__ import annotations
 
-import json
 import os
 import time
 from datetime import UTC, datetime
 
-from simready import guard, hf_client, limits, store
+from simready import guard, hf_client, jsoncaps, limits, store
 from simready.ascii_usd import count_joints, has_grasp, parse
 
 _PACKAGE = "com.nvidia.simready.packaging.json"
@@ -112,7 +111,12 @@ def profile(asset_id, include_bbox=False, refresh=False):
             bodies[path] = res.bytes
             bytes_fetched += len(res.bytes)
 
-        packaging = json.loads(bodies[_PACKAGE].decode("utf-8"))
+        packaging = jsoncaps.loads(
+            bodies[_PACKAGE],
+            max_bytes=limits.JSON_MAX_BYTES,
+            max_depth=limits.JSON_MAX_DEPTH,
+            max_keys=limits.JSON_MAX_KEYS,
+        )
         package_hash = packaging["content_hash"]["sha256"]
         package_id = packaging["package_id"]
         license_ = packaging["license"]

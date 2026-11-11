@@ -7,8 +7,9 @@ the first load.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
+
+from simready import jsoncaps, limits
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 _DEFAULT_PATH = _REPO_ROOT / "data" / "assets.json"
@@ -21,7 +22,12 @@ def load(path=None):
     global _CACHE
     if _CACHE is None:
         p = Path(path) if path else _DEFAULT_PATH
-        data = json.loads(p.read_text())
+        data = jsoncaps.loads(
+            p.read_bytes(),
+            max_bytes=limits.JSON_MAX_BYTES,
+            max_depth=limits.JSON_MAX_DEPTH,
+            max_keys=limits.JSON_MAX_KEYS,
+        )
         _CACHE = data.get("assets", [])
     return list(_CACHE)
 
@@ -41,7 +47,12 @@ class Index:
 
     def _load(self):
         if self._assets is None:
-            data = json.loads(self.path.read_text())
+            data = jsoncaps.loads(
+                self.path.read_bytes(),
+                max_bytes=limits.JSON_MAX_BYTES,
+                max_depth=limits.JSON_MAX_DEPTH,
+                max_keys=limits.JSON_MAX_KEYS,
+            )
             self._assets = data.get("assets", [])
         return self._assets
 
